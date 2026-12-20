@@ -1,6 +1,43 @@
 type Row = Strings
 type Rows = Array<Strings>
 
+fn quoteValue(value String) String:
+    out String
+    out.push('\'')
+    i i32 = 0
+    while i < value.size:
+        c char = value.data[i]
+        if c == '\\' or c == '\'':
+            out.push('\\')
+        out.push(c)
+        i += 1
+    out.push('\'')
+    return out
+
+fn addField(info &String, key String, value String):
+    if value.size == 0:
+        return
+    if info.size > 0:
+        info.push(' ')
+    info.join(key.chars())
+    info.push('=')
+    quoted String = quoteValue(value)
+    info.join($quoted)
+
+fn conninfo(login Login) String:
+    info String
+    addField(&info, String::create("host"), login.host)
+    port i32 = login.port
+    if port == 0:
+        port = 5432
+    addField(&info, String::create("port"), String::create(port))
+    addField(&info, String::create("user"), login.user)
+    addField(&info, String::create("password"), login.password)
+    addField(&info, String::create("dbname"), login.name)
+    if login.timeout > 0:
+        addField(&info, String::create("connect_timeout"), String::create(login.timeout))
+    return info
+
 struct Postgres:
     handle i8[]
     changed i32

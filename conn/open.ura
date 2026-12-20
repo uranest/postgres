@@ -5,13 +5,15 @@ fn err(prefix String) String:
     reason String = String::create(raw)
     return $"{prefix}: {reason}\n"
 
-pub fn open(conninfo String) Promise<Postgres>:
-    handle i8[] = pq::PQconnectdb(conninfo.chars())
+pub fn open(login Login) Promise<Postgres>:
+    info String = conninfo(login)
+    handle i8[] = pq::PQconnectdb(info.chars())
     db Postgres = {handle: handle, changed: 0}
     if handle == []:
         return Promise::fail("postgres open: out of memory\n")
     if pq::PQstatus(handle) != pq::CONNECTION_OK:
-        msg String = db.err($"postgres open {conninfo}")
+        where String = $"{login.host}:{login.port}/{login.name}"
+        msg String = db.err($"postgres open {where}")
         pq::PQfinish(handle)
         return Promise::fail(msg)
     return Promise::ok(db)

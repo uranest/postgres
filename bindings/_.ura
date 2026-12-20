@@ -13,6 +13,7 @@ mod pq:
     proto PQerrorMessage(conn i8[]) i8[]
     proto PQfinish(conn i8[]) void
     proto PQexec(conn i8[], query char[]) i8[]
+    proto PQexecParams(conn i8[], command char[], nParams i32, paramTypes i8[], paramValues i8[][], paramLengths i8[], paramFormats i8[], resultFormat i32) i8[]
     proto PQresultStatus(res i8[]) i32
     proto PQresultErrorMessage(res i8[]) i8[]
     proto PQntuples(res i8[]) i32

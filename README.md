@@ -24,18 +24,24 @@ use "@/postgres"
 
 fn main() i32:
     db Postgres
-    match Postgres::open("host=127.0.0.1 port=5432 user=ura password=ura dbname=ura"):
-        case fail(e):
-            io::err(e.chars())
-            return 1
-        case ok(got):
-            db = got
+    login Login = {
+        host: "127.0.0.1",
+        port: 5432,
+        user: "ura",
+        password: "ura",
+        name: "ura"
+    }
+    db = match Postgres::open(login):
+         case fail(e):
+             io::err(e.chars())
+             return 1
+         case ok(got):
+             got
 
     match db.exec("create table t(id integer, name text)"):
         case fail(e):
             io::err(e.chars())
             return 1
-        case ok(_):
 
     match db.query("select id, name from t"):
         case fail(e):
@@ -49,7 +55,6 @@ fn main() i32:
         case fail(e):
             io::err(e.chars())
             return 1
-        case ok(_):
     return 0
 ```
 
@@ -57,8 +62,10 @@ fn main() i32:
 
 | Call | Result |
 |---|---|
-| `Postgres::open(conninfo)` | `Promise<Postgres>` |
+| `Postgres::open(login)` | `Promise<Postgres>`; `Login` fields `host`, `port`, `user`, `password`, `name`, `timeout` |
 | `db.exec(sql)` | `Status` |
+| `db.execParams(sql, args)` | `Status`; `$1`, `$2` placeholders |
 | `db.query(sql)` | `Promise<Rows>` |
+| `db.queryParams(sql, args)` | `Promise<Rows>`; `$1`, `$2` placeholders |
 | `db.changes()` | `i32` |
 | `db.close()` | `Status` |
