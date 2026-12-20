@@ -1,0 +1,62 @@
+fn resultErr(res i8[], prefix String) String:
+    raw i8[] = pq::PQresultErrorMessage(res)
+    if raw == []:
+        return self.err(prefix)
+    reason String = String::create(raw)
+    return $"{prefix}: {reason}\n"
+
+fn exec(sql String) Status:
+    res i8[] = pq::PQexec(self.handle, sql.chars())
+    if res == []:
+        return Status::fail(self.err("postgres exec"))
+    code i32 = pq::PQresultStatus(res)
+    if code != pq::COMMAND_OK and code != pq::TUPLES_OK:
+        msg String = self.resultErr(res, "postgres exec")
+        pq::PQclear(res)
+        return Status::fail(msg)
+    tuples i8[] = pq::PQcmdTuples(res)
+    self.changed = 0
+    if tuples != []:
+        text String = String::create(tuples)
+        if text.size > 0:
+            self.changed = cstd::atoi(text.chars())
+    pq::PQclear(res)
+    return Status::ok(0)
+
+fn query(sql String) Promise<Rows>:
+    res i8[] = pq::PQexec(self.handle, sql.chars())
+    if res == []:
+        return Promise::fail(self.err($"postgres query {sql}"))
+    code i32 = pq::PQresultStatus(res)
+    if code != pq::TUPLES_OK:
+        msg String = self.resultErr(res, $"postgres query {sql}")
+        pq::PQclear(res)
+        return Promise::fail(msg)
+
+    rows Rows
+    n i32 = pq::PQntuples(res)
+    cols i32 = pq::PQnfields(res)
+    r i32 = 0
+    while r < n:
+        row Row
+        c i32 = 0
+        while c < cols:
+            if pq::PQgetisnull(res, r, c) != 0:
+                cell String
+                row.push(cell)
+            else:
+                text i8[] = pq::PQgetvalue(res, r, c)
+                if text == []:
+                    cell String
+                    row.push(cell)
+                else:
+                    row.push(String::create(text))
+            c += 1
+        rows.push(row)
+        r += 1
+
+    pq::PQclear(res)
+    return Promise::ok(rows)
+
+fn changes() i32:
+    return self.changed

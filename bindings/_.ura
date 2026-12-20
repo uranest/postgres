@@ -1,0 +1,23 @@
+// uranest/postgres — libpq bindings.
+// Apps: prefer @/db (Db::create(Driver::POSTGRES)).
+
+link "pq"
+
+mod pq:
+    CONNECTION_OK i32 = 0
+    COMMAND_OK i32 = 1
+    TUPLES_OK i32 = 2
+
+    proto PQconnectdb(conninfo char[]) i8[]
+    proto PQstatus(conn i8[]) i32
+    proto PQerrorMessage(conn i8[]) i8[]
+    proto PQfinish(conn i8[]) void
+    proto PQexec(conn i8[], query char[]) i8[]
+    proto PQresultStatus(res i8[]) i32
+    proto PQresultErrorMessage(res i8[]) i8[]
+    proto PQntuples(res i8[]) i32
+    proto PQnfields(res i8[]) i32
+    proto PQgetvalue(res i8[], row i32, col i32) i8[]
+    proto PQgetisnull(res i8[], row i32, col i32) i32
+    proto PQcmdTuples(res i8[]) i8[]
+    proto PQclear(res i8[]) void

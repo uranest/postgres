@@ -1,0 +1,42 @@
+// uranest/postgres — thin libpq bindings + Postgres helpers.
+//
+//     use "@/postgres"
+//     match Postgres::open("host=127.0.0.1 dbname=ura"):
+//         case ok(db): db.exec("create table t(x integer)")
+//         case fail(e): io::err(e.chars())
+//
+// Apps: prefer @/db (Db::create(Driver::POSTGRES)).
+
+use "@/core"
+use "@/cstd"
+
+@if has("pq"):
+    use "./bindings"
+    use "./conn"
+@else:
+    type Row = Strings
+    type Rows = Array<Strings>
+
+    struct Postgres:
+        handle i8[]
+        changed i32
+
+        pub fn open(conninfo String) Promise<Postgres>:
+            return Promise::fail("postgres: library not found\n")
+
+        fn close() Status:
+            return Status::ok(0)
+
+        fn exec(sql String) Status:
+            return Status::fail("postgres: library not found\n")
+
+        fn query(sql String) Promise<Rows>:
+            return Promise::fail("postgres: library not found\n")
+
+        fn changes() i32:
+            return 0
+
+    operator = (left &Postgres, right &Postgres):
+        left.handle = right.handle
+        left.changed = right.changed
+@end

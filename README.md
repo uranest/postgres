@@ -1,0 +1,64 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/uranest/math/main/logo.png" width="110" alt="Ura">
+</p>
+
+<h1 align="center">postgres</h1>
+
+<p align="center">
+  libpq for <a href="https://github.com/uranest/ura">ura</a>.<br>
+  App code should use <a href="https://github.com/uranest/db"><code>@/db</code></a>; this package is the driver.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/version-0.0.1-2F74E8" alt="version 0.0.1">
+  <img src="https://img.shields.io/badge/links-pq-555" alt="links pq">
+</p>
+
+---
+
+## Use
+
+```ura
+use "@/core"
+use "@/postgres"
+
+fn main() i32:
+    db Postgres
+    match Postgres::open("host=127.0.0.1 port=5432 user=ura password=ura dbname=ura"):
+        case fail(e):
+            io::err(e.chars())
+            return 1
+        case ok(got):
+            db = got
+
+    match db.exec("create table t(id integer, name text)"):
+        case fail(e):
+            io::err(e.chars())
+            return 1
+        case ok(_):
+
+    match db.query("select id, name from t"):
+        case fail(e):
+            io::err(e.chars())
+            return 1
+        case ok(rows):
+            for row in rows:
+                io::out($"{row[0]} {row[1]}\n")
+
+    match db.close():
+        case fail(e):
+            io::err(e.chars())
+            return 1
+        case ok(_):
+    return 0
+```
+
+## API
+
+| Call | Result |
+|---|---|
+| `Postgres::open(conninfo)` | `Promise<Postgres>` |
+| `db.exec(sql)` | `Status` |
+| `db.query(sql)` | `Promise<Rows>` |
+| `db.changes()` | `i32` |
+| `db.close()` | `Status` |

@@ -1,0 +1,13 @@
+type Row = Strings
+type Rows = Array<Strings>
+
+struct Postgres:
+    handle i8[]
+    changed i32
+
+    use "./open"
+    use "./run"
+
+operator = (left &Postgres, right &Postgres):
+    left.handle = right.handle
+    left.changed = right.changed

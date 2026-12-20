@@ -1,0 +1,24 @@
+fn err(prefix String) String:
+    raw i8[] = pq::PQerrorMessage(self.handle)
+    if raw == []:
+        return $"{prefix}: unknown error\n"
+    reason String = String::create(raw)
+    return $"{prefix}: {reason}\n"
+
+pub fn open(conninfo String) Promise<Postgres>:
+    handle i8[] = pq::PQconnectdb(conninfo.chars())
+    db Postgres = {handle: handle, changed: 0}
+    if handle == []:
+        return Promise::fail("postgres open: out of memory\n")
+    if pq::PQstatus(handle) != pq::CONNECTION_OK:
+        msg String = db.err($"postgres open {conninfo}")
+        pq::PQfinish(handle)
+        return Promise::fail(msg)
+    return Promise::ok(db)
+
+fn close() Status:
+    if self.handle == []:
+        return Status::ok(0)
+    pq::PQfinish(self.handle)
+    self.handle = []
+    return Status::ok(0)
