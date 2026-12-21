@@ -2,7 +2,7 @@ fn err(prefix String) String:
     raw i8[] = pq::PQerrorMessage(self.handle)
     if raw == []:
         return $"{prefix}: unknown error\n"
-    reason String = String::create(raw)
+    reason String = String::new(raw)
     return $"{prefix}: {reason}\n"
 
 pub fn open(login Login) Promise<Postgres>:
@@ -20,7 +20,7 @@ pub fn open(login Login) Promise<Postgres>:
 
 fn close() Status:
     if self.handle == []:
-        return Status::ok(0)
+        return Status::ok()
     pq::PQfinish(self.handle)
     self.handle = []
-    return Status::ok(0)
+    return Status::ok()

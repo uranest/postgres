@@ -2,14 +2,14 @@ fn resultErr(res i8[], prefix String) String:
     raw i8[] = pq::PQresultErrorMessage(res)
     if raw == []:
         return self.err(prefix)
-    reason String = String::create(raw)
+    reason String = String::new(raw)
     return $"{prefix}: {reason}\n"
 
 fn takeChanged(res i8[]):
     tuples i8[] = pq::PQcmdTuples(res)
     self.changed = 0
     if tuples != []:
-        text String = String::create(tuples)
+        text String = String::new(tuples)
         if text.size > 0:
             self.changed = cstd::atoi(text.chars())
 
@@ -17,11 +17,9 @@ fn readRows(res i8[]) Rows:
     rows Rows
     n i32 = pq::PQntuples(res)
     cols i32 = pq::PQnfields(res)
-    r i32 = 0
-    while r < n:
+    for r in Range::new(0, n):
         row Row
-        c i32 = 0
-        while c < cols:
+        for c in Range::new(0, cols):
             if pq::PQgetisnull(res, r, c) != 0:
                 cell String
                 row.push(cell)
@@ -31,10 +29,8 @@ fn readRows(res i8[]) Rows:
                     cell String
                     row.push(cell)
                 else:
-                    row.push(String::create(text))
-            c += 1
+                    row.push(String::new(text))
         rows.push(row)
-        r += 1
     return rows
 
 fn runSql(sql String) i8[]:
@@ -42,10 +38,8 @@ fn runSql(sql String) i8[]:
 
 fn runParams(sql String, args &Array<String>) i8[]:
     values Array<i8[]>
-    i i32 = 0
-    while i < args.size:
+    for i in Range::new(0, args.size):
         values.push($args[i])
-        i += 1
     if args.size == 0:
         return pq::PQexecParams(self.handle, sql.chars(), 0, [], [], [], [], 0)
     return pq::PQexecParams(self.handle, sql.chars(), args.size, [], values.data, [], [], 0)
@@ -61,7 +55,7 @@ fn exec(sql String) Status:
         return Status::fail(msg)
     self.takeChanged(res)
     pq::PQclear(res)
-    return Status::ok(0)
+    return Status::ok()
 
 fn execParams(sql String, args Array<String>) Status:
     res i8[] = self.runParams(sql, &args)
@@ -74,7 +68,7 @@ fn execParams(sql String, args Array<String>) Status:
         return Status::fail(msg)
     self.takeChanged(res)
     pq::PQclear(res)
-    return Status::ok(0)
+    return Status::ok()
 
 fn query(sql String) Promise<Rows>:
     res i8[] = self.runSql(sql)

@@ -1,5 +1,5 @@
 // uranest/postgres — libpq bindings.
-// Apps: prefer @/db (Db::create(Driver::POSTGRES)).
+// Apps: prefer @/db (Db::new(Driver::POSTGRES)).
 
 link "pq"
 

@@ -4,13 +4,11 @@ type Rows = Array<Strings>
 fn quoteValue(value String) String:
     out String
     out.push('\'')
-    i i32 = 0
-    while i < value.size:
+    for i in Range::new(0, value.size):
         c char = value.data[i]
         if c == '\\' or c == '\'':
             out.push('\\')
         out.push(c)
-        i += 1
     out.push('\'')
     return out
 
@@ -26,16 +24,16 @@ fn addField(info &String, key String, value String):
 
 fn conninfo(login Login) String:
     info String
-    addField(&info, String::create("host"), login.host)
+    addField(&info, String::new("host"), login.host)
     port i32 = login.port
     if port == 0:
         port = 5432
-    addField(&info, String::create("port"), String::create(port))
-    addField(&info, String::create("user"), login.user)
-    addField(&info, String::create("password"), login.password)
-    addField(&info, String::create("dbname"), login.name)
+    addField(&info, String::new("port"), String::new(port))
+    addField(&info, String::new("user"), login.user)
+    addField(&info, String::new("password"), login.password)
+    addField(&info, String::new("dbname"), login.name)
     if login.timeout > 0:
-        addField(&info, String::create("connect_timeout"), String::create(login.timeout))
+        addField(&info, String::new("connect_timeout"), String::new(login.timeout))
     return info
 
 struct Postgres:

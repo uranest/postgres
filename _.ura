@@ -6,7 +6,7 @@
 //         case ok(db): db.exec("create table t(x integer)")
 //         case fail(e): io::err(e.chars())
 //
-// Apps: prefer @/db (Db::create(Driver::POSTGRES)).
+// Apps: prefer @/db (Db::new(Driver::POSTGRES)).
 
 use "@/core"
 use "@/cstd"
@@ -42,7 +42,7 @@ operator = (left &Login, right &Login):
             return Promise::fail("postgres: library not found\n")
 
         fn close() Status:
-            return Status::ok(0)
+            return Status::ok()
 
         fn exec(sql String) Status:
             return Status::fail("postgres: library not found\n")

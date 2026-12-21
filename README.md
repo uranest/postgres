@@ -69,3 +69,8 @@ fn main() i32:
 | `db.queryParams(sql, args)` | `Promise<Rows>`; `$1`, `$2` placeholders |
 | `db.changes()` | `i32` |
 | `db.close()` | `Status` |
+
+## Examples
+
+This is a reusable library. It stays in [uranest](https://github.com/uranest).
+Apps and demos that use it live on [mohammedhrima](https://github.com/mohammedhrima).
