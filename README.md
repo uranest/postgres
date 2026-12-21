@@ -70,6 +70,15 @@ fn main() i32:
 | `db.changes()` | `i32` |
 | `db.close()` | `Status` |
 
+## Native library
+
+```
+make          # install libpq if it is missing, any OS and arch
+make check
+```
+
+`make` writes the shared library into `./native`. Point `URA_LIBC` at that folder when it is not on the system path.
+
 ## Used by
 
 This library stays in [uranest](https://github.com/uranest). These apps use it:

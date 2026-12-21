@@ -31,6 +31,7 @@ operator = (left &Login, right &Login):
     use "./bindings"
     use "./conn"
 @else:
+    io::err("postgres: library not found\n")
     type Row = Strings
     type Rows = Array<Strings>
 
