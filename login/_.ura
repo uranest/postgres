@@ -1,0 +1,7 @@
+struct Login:
+    host String
+    port i32
+    user String
+    password String
+    name String
+    timeout i32

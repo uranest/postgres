@@ -22,7 +22,7 @@ fn addField(info &String, key String, value String):
     quoted String = quoteValue(value)
     info.join($quoted)
 
-fn conninfo(login Login) String:
+fn conninfo(login Postgres::Login) String:
     info String
     addField(&info, String::new("host"), login.host)
     port i32 = login.port

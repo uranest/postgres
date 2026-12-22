@@ -1,25 +1,20 @@
 // uranest/postgres — thin libpq bindings + Postgres helpers.
 //
 //     use "@/postgres"
-//     login Login = {host: "127.0.0.1", port: 5432, user: "ura", password: "ura", name: "ura"}
+//     login Postgres::Login = {host: "127.0.0.1", port: 5432, user: "ura", password: "ura", name: "ura"}
 //     match Postgres::open(login):
 //         case ok(db): db.exec("create table t(x integer)")
 //         case fail(e): io::err(e.chars())
 //
-// Apps: prefer @/db (Db::new(Driver::POSTGRES)).
+// Apps: prefer @/db (Db::new(Db::Driver::POSTGRES)).
 
 use "@/core"
 use "@/cstd"
 
-struct Login:
-    host String
-    port i32
-    user String
-    password String
-    name String
-    timeout i32
+mod Postgres:
+    use "./login"
 
-operator = (left &Login, right &Login):
+operator = (left &Postgres::Login, right &Postgres::Login):
     left.host = right.host
     left.port = right.port
     left.user = right.user
@@ -39,7 +34,7 @@ operator = (left &Login, right &Login):
         handle i8[]
         changed i32
 
-        pub fn open(login Login) Promise<Postgres>:
+        pub fn open(login Postgres::Login) Promise<Postgres>:
             return Promise::fail("postgres: library not found\n")
 
         fn close() Status:

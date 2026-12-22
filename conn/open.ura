@@ -5,7 +5,7 @@ fn err(prefix String) String:
     reason String = String::new(raw)
     return $"{prefix}: {reason}\n"
 
-pub fn open(login Login) Promise<Postgres>:
+pub fn open(login Postgres::Login) Promise<Postgres>:
     info String = conninfo(login)
     handle i8[] = pq::PQconnectdb(info.chars())
     db Postgres = {handle: handle, changed: 0}

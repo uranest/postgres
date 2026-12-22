@@ -24,7 +24,7 @@ use "@/postgres"
 
 fn main() i32:
     db Postgres
-    login Login = {
+    login Postgres::Login = {
         host: "127.0.0.1",
         port: 5432,
         user: "ura",
@@ -62,7 +62,7 @@ fn main() i32:
 
 | Call | Result |
 |---|---|
-| `Postgres::open(login)` | `Promise<Postgres>`; `Login` fields `host`, `port`, `user`, `password`, `name`, `timeout` |
+| `Postgres::open(login)` | `Promise<Postgres>`; `Postgres::Login` fields `host`, `port`, `user`, `password`, `name`, `timeout` |
 | `db.exec(sql)` | `Status` |
 | `db.execParams(sql, args)` | `Status`; `$1`, `$2` placeholders |
 | `db.query(sql)` | `Promise<Rows>` |
