@@ -26,36 +26,5 @@ operator = (left &Postgres::Login, right &Postgres::Login):
     use "./bindings"
     use "./conn"
 @else:
-    io::err("postgres: library not found\n")
-    type Row = Strings
-    type Rows = Array<Strings>
-
-    struct Postgres:
-        handle i8[]
-        changed i32
-
-        pub fn open(login Postgres::Login) Promise<Postgres>:
-            return Promise::fail("postgres: library not found\n")
-
-        fn close() Status:
-            return Status::ok()
-
-        fn exec(sql String) Status:
-            return Status::fail("postgres: library not found\n")
-
-        fn execParams(sql String, args Array<String>) Status:
-            return Status::fail("postgres: library not found\n")
-
-        fn query(sql String) Promise<Rows>:
-            return Promise::fail("postgres: library not found\n")
-
-        fn queryParams(sql String, args Array<String>) Promise<Rows>:
-            return Promise::fail("postgres: library not found\n")
-
-        fn changes() i32:
-            return 0
-
-    operator = (left &Postgres, right &Postgres):
-        left.handle = right.handle
-        left.changed = right.changed
+    use "./missing"
 @end

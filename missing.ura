@@ -1,0 +1,41 @@
+fn postgresMissDir() String:
+    raw String = fs::join(env::home(), ".ura/deps/postgres")
+    if fs::exists(raw):
+        return fs::real(raw)
+    return raw
+
+fn postgresMissHint() String:
+    path String = postgresMissDir()
+    return $"The Ura package postgres is installed.\nThe C library libpq is missing.\nura install installs Ura packages. make installs the C library.\n\nCopy this command, paste it in the terminal, and press Enter:\nmake -C {path}\n"
+
+type Row = Strings
+type Rows = Array<Strings>
+
+struct Postgres:
+    handle i8[]
+    changed i32
+
+    pub fn open(login Postgres::Login) Promise<Postgres>:
+        return Promise::fail(postgresMissHint())
+
+    fn close() Status:
+        return Status::ok()
+
+    fn exec(sql String) Status:
+        return Status::fail(postgresMissHint())
+
+    fn execParams(sql String, args Array<String>) Status:
+        return Status::fail(postgresMissHint())
+
+    fn query(sql String) Promise<Rows>:
+        return Promise::fail(postgresMissHint())
+
+    fn queryParams(sql String, args Array<String>) Promise<Rows>:
+        return Promise::fail(postgresMissHint())
+
+    fn changes() i32:
+        return 0
+
+operator = (left &Postgres, right &Postgres):
+    left.handle = right.handle
+    left.changed = right.changed
