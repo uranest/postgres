@@ -1,0 +1,19 @@
+fn postgresQuoteIdent(name String) String:
+    out String
+    out.push('"')
+    for i in Range::new(0, name.size):
+        if name.data[i] == '"':
+            out.push('"')
+        out.push(name.data[i])
+    out.push('"')
+    return out
+
+fn postgresQuoteText(value String) String:
+    out String
+    out.push('\'')
+    for i in Range::new(0, value.size):
+        if value.data[i] == '\'':
+            out.push('\'')
+        out.push(value.data[i])
+    out.push('\'')
+    return out

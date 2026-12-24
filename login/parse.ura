@@ -1,0 +1,45 @@
+fn loginNibble(c char) i32:
+    n i32 = c as i32
+    if n >= 48 and n <= 57:
+        return n - 48
+    if n >= 65 and n <= 70:
+        return n - 55
+    if n >= 97 and n <= 102:
+        return n - 87
+    return -1
+
+fn loginDecode(text String) String:
+    out String
+    i i32 = 0
+    while i < text.size:
+        c char = text.data[i]
+        if c == '%' and i + 2 < text.size:
+            hi i32 = loginNibble(text.data[i + 1])
+            lo i32 = loginNibble(text.data[i + 2])
+            if hi >= 0 and lo >= 0:
+                out.push(((hi << 4) + lo) as char)
+                i += 2
+            else:
+                out.push(c)
+        else:
+            out.push(c)
+        i += 1
+    return out
+
+fn loginDigits(text String) i32:
+    if text.size == 0:
+        return -1
+    n i32 = 0
+    for i in Range::new(0, text.size):
+        c i32 = text.data[i] as i32
+        if c < 48 or c > 57:
+            return -1
+        n = n * 10 + (c - 48)
+    return n
+
+fn loginLastAt(text String) i32:
+    at i32 = -1
+    for i in Range::new(0, text.size):
+        if text.data[i] == '@':
+            at = i
+    return at

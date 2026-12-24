@@ -1,0 +1,14 @@
+fn addUser(user Postgres::User) Status:
+    if user.name.size == 0:
+        return Status::fail("postgres addUser: name is empty\n")
+    sql String = $"CREATE ROLE {postgresQuoteIdent(user.name)} LOGIN PASSWORD {postgresQuoteText(user.password)}"
+    match self.exec(sql):
+        case fail(why):
+            return Status::fail(why)
+        case pending():
+            return Status::fail("postgres addUser: pending\n")
+        case ok():
+    if user.role.size == 0 or user.role == user.name:
+        return Status::ok()
+    grant String = $"GRANT {postgresQuoteIdent(user.role)} TO {postgresQuoteIdent(user.name)}"
+    return self.exec(grant)

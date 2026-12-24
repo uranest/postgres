@@ -1,7 +1,9 @@
 // uranest/postgres — thin libpq bindings + Postgres helpers.
 //
 //     use "@/postgres"
-//     login Postgres::Login = {host: "127.0.0.1", port: 5432, user: "ura", password: "ura", name: "ura"}
+//     login Postgres::Login = Postgres::Login::new("127.0.0.1", 5432)
+//     login.account = Postgres::User::new("ura", "", "ura")
+//     login.name = "ura"
 //     match Postgres::open(login):
 //         case ok(db): db.exec("create table t(x integer)")
 //         case fail(e): io::err(e.chars())
@@ -11,14 +13,22 @@
 use "@/core"
 use "@/cstd"
 
+use "./login/parse"
+use "./quote"
+
 mod Postgres:
+    use "./user"
     use "./login"
+
+operator = (left &Postgres::User, right &Postgres::User):
+    left.name = right.name
+    left.role = right.role
+    left.password = right.password
 
 operator = (left &Postgres::Login, right &Postgres::Login):
     left.host = right.host
     left.port = right.port
-    left.user = right.user
-    left.password = right.password
+    left.account = right.account
     left.name = right.name
     left.timeout = right.timeout
 

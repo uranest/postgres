@@ -29,8 +29,8 @@ fn conninfo(login Postgres::Login) String:
     if port == 0:
         port = 5432
     addField(&info, String::new("port"), String::new(port))
-    addField(&info, String::new("user"), login.user)
-    addField(&info, String::new("password"), login.password)
+    addField(&info, String::new("user"), login.account.name)
+    addField(&info, String::new("password"), login.account.password)
     addField(&info, String::new("dbname"), login.name)
     if login.timeout > 0:
         addField(&info, String::new("connect_timeout"), String::new(login.timeout))
@@ -42,6 +42,7 @@ struct Postgres:
 
     use "./open"
     use "./run"
+    use "./user"
 
 operator = (left &Postgres, right &Postgres):
     left.handle = right.handle

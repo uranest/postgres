@@ -1,0 +1,54 @@
+fn read(url String) Status:
+    rest String = url.trim()
+    mark i32 = rest.find("://")
+    if mark < 0:
+        return Status::fail("postgres login: url needs a scheme\n")
+    scheme String = rest.substr(0, mark)
+    if not scheme.startsWith("postgres"):
+        return Status::fail("postgres login: url scheme is not postgres\n")
+    rest = rest.substr(mark + 3, rest.size - mark - 3)
+
+    cut i32 = rest.find("?")
+    if cut >= 0:
+        rest = rest.substr(0, cut)
+    cut = rest.find("#")
+    if cut >= 0:
+        rest = rest.substr(0, cut)
+
+    at i32 = loginLastAt(rest)
+    if at < 0:
+        return Status::fail("postgres login: url needs user and host\n")
+    userinfo String = rest.substr(0, at)
+    hostpart String = rest.substr(at + 1, rest.size - at - 1)
+
+    colon i32 = userinfo.find(":")
+    if colon < 0:
+        self.account.name = loginDecode(userinfo)
+        self.account.password = ""
+    else:
+        self.account.name = loginDecode(userinfo.substr(0, colon))
+        self.account.password = loginDecode(userinfo.substr(colon + 1, userinfo.size - colon - 1))
+    if self.account.name.size == 0:
+        return Status::fail("postgres login: url needs a user\n")
+
+    slash i32 = hostpart.find("/")
+    hostport String = hostpart
+    if slash >= 0:
+        hostport = hostpart.substr(0, slash)
+        self.name = loginDecode(hostpart.substr(slash + 1, hostpart.size - slash - 1))
+    if hostport.size == 0:
+        return Status::fail("postgres login: url needs a host\n")
+
+    portAt i32 = hostport.find(":")
+    if portAt < 0:
+        self.host = hostport
+        self.port = 5432
+    else:
+        self.host = hostport.substr(0, portAt)
+        port i32 = loginDigits(hostport.substr(portAt + 1, hostport.size - portAt - 1))
+        if port <= 0:
+            return Status::fail("postgres login: url port is not a number\n")
+        self.port = port
+    if self.host.size == 0:
+        return Status::fail("postgres login: url needs a host\n")
+    return Status::ok()

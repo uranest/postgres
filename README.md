@@ -23,13 +23,9 @@ use "@/core"
 use "@/postgres"
 
 fn main() i32:
-    login Postgres::Login = {
-        host: "127.0.0.1",
-        port: 5432,
-        user: "ura",
-        password: "ura",
-        name: "ura"
-    }
+    login Postgres::Login = Postgres::Login::new("127.0.0.1", 5432)
+    login.account = Postgres::User::new("ura", "", "ura")
+    login.name = "ura"
     db Postgres = match Postgres::open(login):
                   case fail(why):
                       io::fatal(why)
@@ -60,7 +56,11 @@ fn main() i32:
 
 | Call | Result |
 |---|---|
-| `Postgres::open(login)` | `Promise<Postgres>`; `Postgres::Login` fields `host`, `port`, `user`, `password`, `name`, `timeout` |
+| `Postgres::User::new(name, role, password)` | account for login and `addUser` |
+| `Postgres::Login::new(host, port)` | login for that host and port |
+| `login.read(url)` | `Status`; fills host, port, account, and database from the URL |
+| `Postgres::open(login)` | `Promise<Postgres>`; `login.account` is the user, `login.name` is the database |
+| `db.addUser(user)` | `Status`; creates the role and grants `user.role` when it is set |
 | `db.exec(sql)` | `Status` |
 | `db.execParams(sql, args)` | `Status`; `$1`, `$2` placeholders |
 | `db.query(sql)` | `Promise<Rows>` |

@@ -1,7 +1,14 @@
 struct Login:
     host String
     port i32
-    user String
-    password String
+    account Postgres::User
     name String
     timeout i32
+
+    pub fn new(host String, port i32) Postgres::Login:
+        login Postgres::Login
+        login.host = host
+        login.port = port
+        return login
+
+    use "./read"
