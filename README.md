@@ -23,7 +23,6 @@ use "@/core"
 use "@/postgres"
 
 fn main() i32:
-    db Postgres
     login Postgres::Login = {
         host: "127.0.0.1",
         port: 5432,
@@ -31,12 +30,11 @@ fn main() i32:
         password: "ura",
         name: "ura"
     }
-    db = match Postgres::open(login):
-         case fail(e):
-             io::err(e.chars())
-             return 1
-         case ok(got):
-             got
+    db Postgres = match Postgres::open(login):
+                  case fail(why):
+                      io::fatal(why)
+                      return 1
+                  case ok(got): got
 
     match db.exec("create table t(id integer, name text)"):
         case fail(e):
