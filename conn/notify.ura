@@ -9,9 +9,7 @@ fn unlisten(channel String) Status:
     return self.exec($"UNLISTEN {postgresQuoteIdent(channel)}")
 
 fn notify(channel String, payload String) Status:
-    args Array<String>
-    args.push(channel)
-    args.push(payload)
+    args Array<String> = [channel, payload]
     return self.execParams("SELECT pg_notify($1, $2)", args)
 
 fn notice() Promise<OptNotice>:
@@ -21,10 +19,11 @@ fn notice() Promise<OptNotice>:
     if raw == []:
         return Promise::ok(OptNotice::none())
     note &PgNote = raw as &PgNote
-    got Postgres::Notice
+    channel String
+    payload String
     if note.relname != []:
-        got.channel = String::new(note.relname)
+        channel = String::new(note.relname)
     if note.extra != []:
-        got.payload = String::new(note.extra)
+        payload = String::new(note.extra)
     pq::PQfreemem(raw)
-    return Promise::ok(OptNotice::some(got))
+    return Promise::ok(OptNotice::some({channel: channel, payload: payload}))

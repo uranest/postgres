@@ -1,7 +1,8 @@
 fn addUser(user Postgres::User) Status:
     if user.name.size == 0:
         return Status::fail("postgres addUser: name is empty\n")
-    sql String = $"CREATE ROLE {postgresQuoteIdent(user.name)} LOGIN PASSWORD {postgresQuoteText(user.password)}"
+    sql String = $"CREATE ROLE {postgresQuoteIdent(user.name)} "
+        $"LOGIN PASSWORD {postgresQuoteText(user.password)}"
     match self.exec(sql):
         case fail(why):
             return Status::fail(why)

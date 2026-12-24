@@ -6,9 +6,6 @@ struct Login:
     timeout i32
 
     pub fn new(host String, port i32) Postgres::Login:
-        login Postgres::Login
-        login.host = host
-        login.port = port
-        return login
+        return {host: host, port: port}
 
     use "./read"

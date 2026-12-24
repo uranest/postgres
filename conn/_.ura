@@ -19,28 +19,28 @@ fn quoteValue(value String) String:
     out.push('\'')
     return out
 
-fn addField(info &String, key String, value String):
+fn addField(info &String, key i8[], value String):
     if value.size == 0:
         return
     if info.size > 0:
         info.push(' ')
-    info.join(key.chars())
+    info.join(key)
     info.push('=')
     quoted String = quoteValue(value)
     info.join($quoted)
 
 fn conninfo(login Postgres::Login) String:
     info String
-    addField(&info, String::new("host"), login.host)
+    addField(&info, "host", login.host)
     port i32 = login.port
     if port == 0:
         port = 5432
-    addField(&info, String::new("port"), String::new(port))
-    addField(&info, String::new("user"), login.account.name)
-    addField(&info, String::new("password"), login.account.password)
-    addField(&info, String::new("dbname"), login.name)
+    addField(&info, "port", String::new(port))
+    addField(&info, "user", login.account.name)
+    addField(&info, "password", login.account.password)
+    addField(&info, "dbname", login.name)
     if login.timeout > 0:
-        addField(&info, String::new("connect_timeout"), String::new(login.timeout))
+        addField(&info, "connect_timeout", String::new(login.timeout))
     return info
 
 struct Postgres:
