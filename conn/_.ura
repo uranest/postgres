@@ -1,5 +1,12 @@
 type Row = Strings
 type Rows = Array<Strings>
+type OptNotice = Maybe<Postgres::Notice>
+
+struct PgNote:
+    relname i8[]
+    be_pid i32
+    extra i8[]
+    next i8[]
 
 fn quoteValue(value String) String:
     out String
@@ -43,6 +50,8 @@ struct Postgres:
     use "./open"
     use "./run"
     use "./user"
+    use "./database"
+    use "./notify"
 
 operator = (left &Postgres, right &Postgres):
     left.handle = right.handle

@@ -1,0 +1,25 @@
+use "@/core"
+use "@/postgres"
+use "@/test"
+
+fn main() i32:
+    test::group("postgres api")
+    login Postgres::Login = Postgres::Login::new("127.0.0.1", 1)
+    login.account = Postgres::User::new("ura", "", "ura")
+    login.name = "ura"
+    match Postgres::open(login):
+        case fail(_):
+            test::check("listen api compiles", True)
+        case pending():
+            test::check("listen api compiles", True)
+        case ok(db):
+            match db.listen("ura_csv_check"):
+                case fail(e):
+                    test::check("listen", False)
+                    io::err(e.chars())
+                case pending():
+                    test::check("listen", False)
+                case ok():
+                    test::check("listen", True)
+            db.close()
+    return test::finish()

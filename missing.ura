@@ -46,6 +46,21 @@ struct Postgres:
     fn addUser(user Postgres::User) Status:
         return Status::fail(postgresMissHint())
 
+    fn addDatabase(name String) Status:
+        return Status::fail(postgresMissHint())
+
+    fn listen(channel String) Status:
+        return Status::fail(postgresMissHint())
+
+    fn unlisten(channel String) Status:
+        return Status::fail(postgresMissHint())
+
+    fn notify(channel String, payload String) Status:
+        return Status::fail(postgresMissHint())
+
+    fn notice() Promise<Maybe<Postgres::Notice>>:
+        return Promise::fail(postgresMissHint())
+
 operator = (left &Postgres, right &Postgres):
     left.handle = right.handle
     left.changed = right.changed

@@ -19,6 +19,10 @@ mod pq:
     proto PQntuples(res i8[]) i32
     proto PQnfields(res i8[]) i32
     proto PQgetvalue(res i8[], row i32, col i32) i8[]
+    proto PQgetlength(res i8[], row i32, col i32) i32
     proto PQgetisnull(res i8[], row i32, col i32) i32
+    proto PQconsumeInput(conn i8[]) i32
+    proto PQnotifies(conn i8[]) i8[]
+    proto PQfreemem(ptr i8[]) void
     proto PQcmdTuples(res i8[]) i8[]
     proto PQclear(res i8[]) void

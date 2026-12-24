@@ -61,12 +61,18 @@ fn main() i32:
 | `login.read(url)` | `Status`; fills host, port, account, and database from the URL |
 | `Postgres::open(login)` | `Promise<Postgres>`; `login.account` is the user, `login.name` is the database |
 | `db.addUser(user)` | `Status`; creates the role and grants `user.role` when it is set |
+| `db.addDatabase(name)` | `Status`; creates the database when it is missing |
 | `db.exec(sql)` | `Status` |
 | `db.execParams(sql, args)` | `Status`; `$1`, `$2` placeholders |
 | `db.query(sql)` | `Promise<Rows>` |
 | `db.queryParams(sql, args)` | `Promise<Rows>`; `$1`, `$2` placeholders |
 | `db.changes()` | `i32` |
+| `db.listen(channel)` / `db.unlisten(channel)` | `Status`; `LISTEN` and `UNLISTEN` |
+| `db.notify(channel, payload)` | `Status`; `pg_notify` |
+| `db.notice()` | `Promise<Maybe<Postgres::Notice>>`; next waiting notice, or none |
 | `db.close()` | `Status` |
+
+Cell text uses the Postgres byte length, so a value is not cut at the first zero byte.
 
 ## Native library
 

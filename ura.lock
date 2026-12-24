@@ -1,2 +1,3 @@
 dep cstd 0.0.1 https://github.com/uranest/cstd dce1aff
 dep core 0.0.1 https://github.com/uranest/core 8c98be9
+dep test 0.0.1 https://github.com/uranest/test a05a8e4

@@ -1,0 +1,3 @@
+struct Notice:
+    channel String
+    payload String

@@ -1,0 +1,15 @@
+fn addDatabase(name String) Status:
+    if name.size == 0:
+        return Status::fail("postgres addDatabase: name is empty\n")
+    args Array<String>
+    args.push(name)
+    match self.queryParams("SELECT 1 FROM pg_database WHERE datname = $1", args):
+        case fail(why):
+            return Status::fail(why)
+        case pending():
+            return Status::fail("postgres addDatabase: pending\n")
+        case ok(rows):
+            if rows.size > 0:
+                return Status::ok()
+    sql String = $"CREATE DATABASE {postgresQuoteIdent(name)}"
+    return self.exec(sql)

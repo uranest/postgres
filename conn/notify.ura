@@ -1,0 +1,30 @@
+fn listen(channel String) Status:
+    if channel.size == 0:
+        return Status::fail("postgres listen: channel is empty\n")
+    return self.exec($"LISTEN {postgresQuoteIdent(channel)}")
+
+fn unlisten(channel String) Status:
+    if channel.size == 0:
+        return Status::fail("postgres unlisten: channel is empty\n")
+    return self.exec($"UNLISTEN {postgresQuoteIdent(channel)}")
+
+fn notify(channel String, payload String) Status:
+    args Array<String>
+    args.push(channel)
+    args.push(payload)
+    return self.execParams("SELECT pg_notify($1, $2)", args)
+
+fn notice() Promise<OptNotice>:
+    if pq::PQconsumeInput(self.handle) == 0:
+        return Promise::fail(self.err("postgres notice"))
+    raw i8[] = pq::PQnotifies(self.handle)
+    if raw == []:
+        return Promise::ok(OptNotice::none())
+    note &PgNote = raw as &PgNote
+    got Postgres::Notice
+    if note.relname != []:
+        got.channel = String::new(note.relname)
+    if note.extra != []:
+        got.payload = String::new(note.extra)
+    pq::PQfreemem(raw)
+    return Promise::ok(OptNotice::some(got))

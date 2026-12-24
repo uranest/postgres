@@ -25,11 +25,11 @@ fn readRows(res i8[]) Rows:
                 row.push(cell)
             else:
                 text i8[] = pq::PQgetvalue(res, r, c)
-                if text == []:
-                    cell String
-                    row.push(cell)
-                else:
-                    row.push(String::new(text))
+                n i32 = pq::PQgetlength(res, r, c)
+                cell String
+                if text != [] and n > 0:
+                    cell.appendBytes(text, n)
+                row.push(cell)
         rows.push(row)
     return rows
 

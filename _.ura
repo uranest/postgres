@@ -19,6 +19,7 @@ use "./quote"
 mod Postgres:
     use "./user"
     use "./login"
+    use "./notice"
 
 operator = (left &Postgres::User, right &Postgres::User):
     left.name = right.name
@@ -31,6 +32,10 @@ operator = (left &Postgres::Login, right &Postgres::Login):
     left.account = right.account
     left.name = right.name
     left.timeout = right.timeout
+
+operator = (left &Postgres::Notice, right &Postgres::Notice):
+    left.channel = right.channel
+    left.payload = right.payload
 
 @if has("pq"):
     use "./bindings"
